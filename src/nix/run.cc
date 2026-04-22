@@ -209,7 +209,7 @@ void chrootHelper(int argc, char ** argv)
     if (!pathExists(storeDir)) {
         // FIXME: Use overlayfs?
 
-        std::filesystem::path tmpDir = createTempDir();
+        std::filesystem::path tmpDir = getDataDir() / "nix" / "chroot";
 
         createDirs(tmpDir + storeDir);
 
@@ -248,7 +248,7 @@ void chrootHelper(int argc, char ** argv)
         if (mount(realStoreDir.c_str(), storeDir.c_str(), "", MS_BIND, 0) == -1)
             throw SysError("mounting '%s' on '%s'", realStoreDir, storeDir);
 
-    writeFile(std::filesystem::path{"/proc/self/setgroups"}, "deny");
+    try { writeFile(std::filesystem::path{"/proc/self/setgroups"}, "deny"); } catch (SystemError &) {}
     writeFile(std::filesystem::path{"/proc/self/uid_map"}, fmt("%d %d %d", uid, uid, 1));
     writeFile(std::filesystem::path{"/proc/self/gid_map"}, fmt("%d %d %d", gid, gid, 1));
 
